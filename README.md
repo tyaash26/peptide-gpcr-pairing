@@ -5,12 +5,29 @@ Public-data study on pairing peptide ligands to G protein-coupled receptors.
 **Status.** Data assembly, the evaluation harness and the co-evolution
 benchmark are complete. No model is fitted and nothing here predicts anything.
 
-**Result in one line:** presence/absence co-evolution does not rank cognate
-peptide–GPCR pairs above family-matched non-pairs (AUROC 0.476–0.559, all
-intervals spanning chance), while receptor conservation alone scores 0.629.
-Both controls pass. Full numbers, controls and interpretation in
-[`FINDINGS.md`](FINDINGS.md).
+**Result in one line:** the reported co-evolution signal for cognate
+peptide–GPCR pairs is largely a property of the negative set. Against
+family-matched negatives it disappears entirely (AUROC 0.476–0.559, every
+interval spanning chance). Against degree-matched class-wide negatives at 3:1
+a weak effect survives (bit identity AUROC 0.573, permutation p = 0.0005,
+consistent across three seeds, clears Bonferroni correction for six metrics).
+The effect is statistically solid at n = 1,104 and practically small — it does
+not support ranking candidate ligands for an orphan receptor.
 
+Controls pass in both designs: self-pairs score 1.000, shuffled labels 0.501.
+Two label-correlated baselines were found and characterised — receptor degree
+leaks at AUROC 0.690 under family-matched sampling, and pooled receptor
+conservation at 0.629 is a Simpson's paradox artifact that vanishes
+within-family (0.423 chemokine, 0.480 glucagon). Both sit at chance in the
+primary analysis.
+
+**On analysis choices.** The primary metric, statistic and significance
+threshold were fixed before the 3:1 run. The 3:1 degree-matched *design* was
+adopted after same-family negatives returned a null, because that design has a
+demonstrated degree leak and insufficient power once degree is matched — not
+because it was more favourable. Both results are reported here.
+
+Full numbers, controls and interpretation in [`FINDINGS.md`](FINDINGS.md).
 ## Relationship to Foster et al. (2019)
 
 This project is downstream of Foster SR et al., *Cell* 179:895, and the overlap
@@ -43,9 +60,11 @@ What this project adds is an evaluation the original did not run:
   agreement. Scoring the same pairs at both scopes tests whether the reported
   signal is a conservation artifact.
 
-The outcome may be that the signal holds, or that it collapses under hard
-negatives. Both are reportable; the second is the more interesting.
-
+The outcome: the signal collapses under family-matched negatives and partly
+survives degree-matched class-wide ones. Foster's 91% figure for cognate pairs
+is reproduced here by the *negatives* (~0.91 mean bit identity for both),
+because within the peptide–GPCR system every gene is broadly conserved and bit
+identity counts shared absence as agreement.
 ## Pipeline
 
 ```
