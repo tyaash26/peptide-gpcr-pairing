@@ -1,0 +1,22 @@
+CONTROL 1: self-pairs (does the metric detect identity at all?)
+  self-pair bit_identity: 1.0000 (expected 1.0000)
+  self-pair jaccard:      1.0000 (expected 1.0000)
+  instrument check: PASS
+
+score files: 3
+
+AUROC by scheme and metric (mean across seeds, with per-seed range)
+
+cold_receptor / matched negatives  (n=386, base rate 0.76)
+   all__bit_identity        AUROC 0.434 (seeds 0.430-0.437)  AUPRC 0.725
+   all__jaccard             AUROC 0.467 (seeds 0.461-0.473)  AUPRC 0.737
+   all__pearson             AUROC 0.466 (seeds 0.460-0.472)  AUPRC 0.739
+   shared__bit_identity     AUROC 0.467 (seeds 0.461-0.473)  AUPRC 0.737
+   shared__jaccard          AUROC 0.467 (seeds 0.461-0.473)  AUPRC 0.737
+   shared__pearson          AUROC 0.493 (seeds 0.468-0.511)  AUPRC 0.739
+   all__n_both              AUROC 0.517 (seeds 0.501-0.526)  AUPRC 0.783  [confounder]
+   all__n_peptide           AUROC 0.555 (seeds 0.552-0.560)  AUPRC 0.802  [confounder]
+   all__n_receptor          AUROC 0.553 (seeds 0.529-0.573)  AUPRC 0.833  [confounder]
+   SHUFFLED_LABELS          AUROC 0.506 (seeds 0.470-0.542)  AUPRC 0.762  [control]
+
+How to read this. A similarity metric shows signal only if its AUROC is clearly above 0.5 with a bootstrap interval excluding 0.5, while SHUFFLED_LABELS sits at 0.5. If a confounder (n_receptor, n_peptide) scores as well as the similarity metrics, the metrics are tracking how conserved the genes are, not whether they are partners. The hard-negative columns are the primary result; random negatives are shown only for contrast with published comparisons.
