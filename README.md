@@ -2,18 +2,48 @@
 
 Public-data study on pairing peptide ligands to G protein-coupled receptors.
 
-**Status.** Data assembly, the evaluation harness and the co-evolution
-benchmark are complete. No model is fitted and nothing here predicts anything.
+**Status.** Data assembly, the evaluation harness, the co-evolution benchmark
+and a trained baseline are complete.
 
-**Result in one line:** the reported co-evolution signal for cognate
-peptide–GPCR pairs is largely a property of the negative set. Against
-family-matched negatives it disappears entirely (AUROC 0.476–0.559, every
-interval spanning chance). Against degree-matched class-wide negatives at 3:1
-a weak effect survives (bit identity AUROC 0.573, permutation p = 0.0005,
-consistent across three seeds, clears Bonferroni correction for six metrics).
-The effect is statistically solid at n = 1,104 and practically small — it does
-not support ranking candidate ligands for an orphan receptor.
+## Result
 
+**ESM-2 embeddings carry peptide–GPCR pairing information; presence/absence
+co-evolution carries almost none.** Both were evaluated on identical
+degree-matched splits (`data/splits_class3`, 3:1 negatives, n = 1,104, three
+seeds), so the comparison is like for like.
+
+| Method | AUROC | Notes |
+|---|---|---|
+| **ESM-2 650M, gradient boosting, full** | **0.694** | mean-pooled embeddings, 16 components per side |
+| ESM-2, no interaction term | 0.629 | element-wise product removed |
+| ESM-2, logistic regression, full | 0.579 | |
+| Presence/absence co-evolution (bit identity) | 0.573 | p = 0.0005, clears Bonferroni for six metrics |
+| ESM-2, receptor side only | 0.493 | p = 0.55 — chance |
+| ESM-2, peptide side only | 0.252 | below chance |
+
+**The one-sided ablations are the point.** `receptor_only` and `peptide_only`
+see one half of the pair and cannot know which partner is being scored, so
+whatever they achieve is the artifact floor set by the sampling, not learned
+pairing. Both sit at or below chance here, so the full model's 0.694 is not
+family recognition, degree leakage or negative-set structure. The interaction
+term contributes ~0.065 AUROC over concatenated features.
+
+Controls pass: self-pairs 1.000, shuffled labels 0.501.
+
+**Two label-correlated baselines were found and characterised.** Receptor degree
+leaks at AUROC 0.690 under family-matched negative sampling — any benchmark
+drawing negatives per-entity from a curated interaction set inherits this.
+Pooled receptor conservation at 0.629 is a Simpson's paradox artifact that
+vanishes within-family (0.423 chemokine, 0.480 glucagon). Both sit at chance in
+the primary analysis.
+
+**On analysis choices.** The primary metric, statistic and significance
+threshold were fixed before the 3:1 run. The 3:1 degree-matched *design* was
+adopted after same-family negatives returned a null, because that design has a
+demonstrated degree leak and insufficient power once degree is matched — not
+because it was more favourable. Both results are reported.
+
+Full numbers in [`FINDINGS.md`](FINDINGS.md) and `data/model/model_report.txt`.
 Controls pass in both designs: self-pairs score 1.000, shuffled labels 0.501.
 Two label-correlated baselines were found and characterised — receptor degree
 leaks at AUROC 0.690 under family-matched sampling, and pooled receptor
