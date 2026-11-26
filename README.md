@@ -14,7 +14,7 @@ seeds), so the comparison is like for like.
 
 | Method | AUROC | Notes |
 |---|---|---|
-| **ESM-2 650M, gradient boosting, full** | **0.694** | mean-pooled embeddings, 16 components per side |
+| **ESM-2 650M, gradient boosting, full** | **0.694** (seeds 0.685-0.700) | AUPRC 0.459, p = 0.0010 all seeds; mean-pooled, 16 components per side |
 | ESM-2, no interaction term | 0.629 | element-wise product removed |
 | ESM-2, logistic regression, full | 0.579 | |
 | Presence/absence co-evolution (bit identity) | 0.573 | p = 0.0005, clears Bonferroni for six metrics |
